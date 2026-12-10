@@ -1612,6 +1612,12 @@
         closeCartDrawer();
         ensureAudioContext();
 
+        // Для телефона сразу запускаем мобильную концовку с плашкой Google и переходом на YouTube
+        if (isMobileDevice()) {
+          triggerMobileGoogleEnding();
+          return;
+        }
+
         const totalText = document.getElementById("cartTotalAmount").textContent || "0 ₽";
         const cmdOverlay = document.getElementById("cmdOverlay");
         const cmdScreen = document.getElementById("cmdScreen");
@@ -1741,18 +1747,23 @@
       function triggerSiteCrashStage() {
         stopAllAlarmAudio();
 
-        // На ПК концовка остаётся без изменений
-        if (!isMobileDevice()) {
-          const crash = document.getElementById("siteCrashOverlay");
-          if (crash) {
-            crash.classList.add("active");
-            crash.setAttribute("aria-hidden", "false");
-          }
+        if (isMobileDevice()) {
+          triggerMobileGoogleEnding();
           return;
         }
 
-        // На телефоне показываем плашку Google с загрузкой и текстом о передаче данных мошенникам,
-        // затем перекидываем на YouTube на припев клипа «Йожин с бажин»
+        // На ПК концовка остаётся без изменений
+        const crash = document.getElementById("siteCrashOverlay");
+        if (crash) {
+          crash.classList.add("active");
+          crash.setAttribute("aria-hidden", "false");
+        }
+      }
+
+      // Мобильная концовка: плашка Google с загрузкой и переходом на припев «Йожин с бажин»
+      function triggerMobileGoogleEnding() {
+        stopAllAlarmAudio();
+
         const googleOverlay = document.getElementById("mobileGoogleOverlay");
         const barEl = document.getElementById("mobileGoogleProgressBar");
         const statusEl = document.getElementById("mobileGoogleStatusText");
